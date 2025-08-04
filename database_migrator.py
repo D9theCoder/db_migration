@@ -241,7 +241,7 @@ class DatabaseMigrator:
         return True
     
     def load_sql_script(self) -> Optional[str]:
-        """Load the SQL migration script."""
+        """Load the SQL migration script and replace database placeholders."""
         try:
             if not os.path.exists(self.sql_script_path):
                 logging.error(f"SQL script file not found: {self.sql_script_path}")
@@ -249,6 +249,30 @@ class DatabaseMigrator:
                 
             with open(self.sql_script_path, 'r', encoding='utf-8') as f:
                 script = f.read()
+            
+            # Replace hardcoded database name with actual source database name
+            source_db_name = self.source_db.config['database']
+            
+            # Replace various patterns of the hardcoded database name
+            replacements = [
+                ('`database_old_sss`', f'`{source_db_name}`'),
+                ('database_old_sss.', f'{source_db_name}.'),
+                ('FROM database_old_sss', f'FROM {source_db_name}'),
+                ('JOIN database_old_sss', f'JOIN {source_db_name}'),
+                ('FROM `database_old_sss`', f'FROM `{source_db_name}`'),
+                ('JOIN `database_old_sss`', f'JOIN `{source_db_name}`'),
+            ]
+            
+            original_script = script
+            for old_pattern, new_pattern in replacements:
+                script = script.replace(old_pattern, new_pattern)
+            
+            # Log if any replacements were made
+            replacements_made = original_script != script
+            if replacements_made:
+                logging.info(f"✓ Replaced hardcoded database references with '{source_db_name}'")
+            else:
+                logging.info("No database name replacements needed")
             
             logging.info(f"SQL script loaded successfully: {self.sql_script_path}")
             return script
