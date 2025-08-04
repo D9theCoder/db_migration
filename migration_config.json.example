@@ -1,0 +1,23 @@
+{
+    "source_database": {
+        "host": "localhost",
+        "user": "root",
+        "password": "",
+        "database": "old_database",
+        "port": "3306"
+    },
+    "target_database": {
+        "host": "localhost",
+        "user": "root",
+        "password": "",
+        "database": "new_database",
+        "port": "3306"
+    },
+    "sql_script_path": "Database_migration_script.sql",
+    "migration_options": {
+        "batch_size": 1000,
+        "enable_foreign_key_checks": true,
+        "backup_before_migration": true,
+        "dry_run": false
+    }
+}

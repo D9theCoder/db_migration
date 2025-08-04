@@ -1,0 +1,4 @@
+migration_config.json
+backups/
+__pycache__/
+logs/
